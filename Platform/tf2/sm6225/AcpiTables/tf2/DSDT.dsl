@@ -88,6 +88,8 @@ DefinitionBlock ("", "DSDT", 2, "QCOMM ", "SM6225 ", 0x00000003)
 
 	Include("qcgpio.dsl");
 Include("touch.dsl");
+        Include("uart.dsl");
+        Include("board.dsl");
 
         Include("btns.dsl");
 
