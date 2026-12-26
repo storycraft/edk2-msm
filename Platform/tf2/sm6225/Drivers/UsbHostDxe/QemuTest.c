@@ -138,6 +138,56 @@ TestRetireDrivers (
   }
 }
 
+//
+// The stock button driver: a reset while the button is down reports the press again.
+// The button counts as down for some reads after its key.
+//
+STATIC EFI_INPUT_READ_KEY  mTestRead;
+STATIC EFI_INPUT_RESET     mTestReset;
+STATIC EFI_INPUT_KEY       mTestKey;
+STATIC UINTN               mTestDown;
+STATIC BOOLEAN             mTestAgain;
+
+STATIC
+EFI_STATUS
+EFIAPI
+TestReadKey (
+  IN  EFI_SIMPLE_TEXT_INPUT_PROTOCOL  *This,
+  OUT EFI_INPUT_KEY                   *Key
+  )
+{
+  EFI_STATUS  Status;
+
+  if (mTestAgain) {
+    mTestAgain = FALSE;
+    CopyMem (Key, &mTestKey, sizeof (*Key));
+    Print (L"[test: key again]");
+    return EFI_SUCCESS;
+  }
+
+  Status = mTestRead (This, Key);
+  if (!EFI_ERROR (Status)) {
+    CopyMem (&mTestKey, Key, sizeof (*Key));
+    mTestDown = 10;
+  } else if (mTestDown > 0) {
+    mTestDown--;
+  }
+
+  return Status;
+}
+
+STATIC
+EFI_STATUS
+EFIAPI
+TestResetKeys (
+  IN EFI_SIMPLE_TEXT_INPUT_PROTOCOL  *This,
+  IN BOOLEAN                         Extended
+  )
+{
+  mTestAgain = (mTestDown > 0);
+  return mTestReset (This, Extended);
+}
+
 /**
   Take the xHCI controller of QEMU away from the PCI driver.
 **/
@@ -189,6 +239,10 @@ TestPrepare (
   }
 
   TestRetireDrivers ();
+  mTestRead                 = gST->ConIn->ReadKeyStroke;
+  mTestReset                = gST->ConIn->Reset;
+  gST->ConIn->ReadKeyStroke = TestReadKey;
+  gST->ConIn->Reset         = TestResetKeys;
   gTestUsbBase = (UINTN)Bar->AddrRangeMin;
   Pci->Attributes (Pci, EfiPciIoAttributeOperationEnable, EFI_PCI_DEVICE_ENABLE, NULL);
   Handle = NULL;

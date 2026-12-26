@@ -434,7 +434,7 @@ UiStart (
   //
   UsbMenuMode (Tf2UsbHost);
   Print (L"\nStarting the file...\n");
-  gST->ConIn->Reset (gST->ConIn, FALSE);
+  UiDropKeys ();
   UiPlainEnter (TRUE);
   LoaderTrace (TRUE, Gop);
   EfiBootManagerBoot (Option);
@@ -449,7 +449,7 @@ UiStart (
   //
   UsbMenuMode (Tf2UsbAuto);
   Print (L"\nThe file returned: %r\nPress a key to go back to the menu.\n", Option->Status);
-  gST->ConIn->Reset (gST->ConIn, FALSE);
+  UiDropKeys ();
   while (gST->ConIn->ReadKeyStroke (gST->ConIn, &Key) == EFI_NOT_READY) {
     gBS->Stall (20000);
   }

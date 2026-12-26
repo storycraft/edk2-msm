@@ -25,6 +25,17 @@ UsbMenuDriver (
 }
 
 VOID
+UiDropKeys (
+  VOID
+  )
+{
+  EFI_INPUT_KEY  Key;
+
+  while (!EFI_ERROR (gST->ConIn->ReadKeyStroke (gST->ConIn, &Key))) {
+  }
+}
+
+VOID
 UsbMenuMode (
   IN TF2_USB_MODE  Mode
   )
@@ -139,7 +150,7 @@ UsbMenuShow (
   ZeroMem (&State, sizeof (State));
   LastDevices = 0;
   gST->ConOut->SetAttribute (gST->ConOut, EFI_LIGHTGRAY | EFI_BACKGROUND_BLACK);
-  gST->ConIn->Reset (gST->ConIn, FALSE);
+  UiDropKeys ();
   do {
     Devices = 0;
     Handles = NULL;
