@@ -57,6 +57,10 @@
 [LibraryClasses.common, LibraryClasses.common.DXE_DRIVER, LibraryClasses.common.UEFI_DRIVER, LibraryClasses.common.UEFI_APPLICATION, LibraryClasses.common.DXE_RUNTIME_DRIVER]
   UefiHiiServicesLib|Platform/tf2/abl/sm6225/Library/UefiHiiServicesLib/UefiHiiServicesLib.inf
 
+# USB and ext4: their error messages would be drawn over the splash screen (FrameBufferSerialPortLib).
+[LibraryClasses.common.UEFI_DRIVER]
+  DebugLib|MdePkg/Library/BaseDebugLibNull/BaseDebugLibNull.inf
+
 [Components.common]
   # Read-only ext4 driver
   Features/Ext4Pkg/Ext4Dxe/Ext4Dxe.inf
