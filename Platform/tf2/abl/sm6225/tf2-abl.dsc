@@ -53,9 +53,24 @@
   PlatformBootManagerLib|Platform/tf2/abl/sm6225/Library/PlatformBootManagerLib/PlatformBootManagerLib.inf
   BaseUcs2Utf8Lib|RedfishPkg/Library/BaseUcs2Utf8Lib/BaseUcs2Utf8Lib.inf
 
+# The type of a module counts more than "common", and QcomCommonDsc.inc sets it for some types.
+[LibraryClasses.common, LibraryClasses.common.DXE_DRIVER, LibraryClasses.common.UEFI_DRIVER, LibraryClasses.common.UEFI_APPLICATION, LibraryClasses.common.DXE_RUNTIME_DRIVER]
+  UefiHiiServicesLib|Platform/tf2/abl/sm6225/Library/UefiHiiServicesLib/UefiHiiServicesLib.inf
+
 [Components.common]
   # Read-only ext4 driver
   Features/Ext4Pkg/Ext4Dxe/Ext4Dxe.inf
+
+  # Own HII database for the menu, see UefiHiiServicesLib. It runs next to the stock one, which
+  # does not notice it.
+  MdeModulePkg/Universal/HiiDatabaseDxe/HiiDatabaseDxe.inf {
+    <Defines>
+      FILE_GUID = 8e2b61c4-07da-4f35-b19c-5a40d3f7e682
+    <LibraryClasses>
+      PcdLib|MdePkg/Library/DxePcdLib/DxePcdLib.inf
+    <BuildOptions>
+      *_*_*_CC_FLAGS = -DHII_DATABASE_PRIVATE
+  }
 
   # Boot menu with Android, file, Fastboot, USB and Windows support for this board
   Platform/tf2/abl/sm6225/Application/UiApp/UiApp.inf {
@@ -71,6 +86,6 @@
   Platform/tf2/abl/sm6225/Drivers/UsbHostDxe/UsbHostTestDxe.inf
   MdeModulePkg/Bus/Pci/XhciDxe/XhciDxe.inf
 
-  # First program of the ABL image: fixes the stock drivers, loads the modules above, starts the menu
+  # First program of the ABL image: loads the modules above, starts the menu
   Platform/tf2/abl/sm6225/Application/AblEntry/AblEntry.inf
 

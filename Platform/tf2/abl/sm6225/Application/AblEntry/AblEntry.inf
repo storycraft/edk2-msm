@@ -10,7 +10,6 @@
 
 [Sources]
   AblEntry.c
-  StockPatch.c
 
 [Packages]
   MdePkg/MdePkg.dec
@@ -19,7 +18,6 @@
 [LibraryClasses]
   BaseLib
   BaseMemoryLib
-  CacheMaintenanceLib
   DevicePathLib
   DxeServicesLib
   DxeServicesTableLib
@@ -34,5 +32,4 @@
 
 [Protocols]
   gEfiBdsArchProtocolGuid
-  gEfiCpuArchProtocolGuid
   gEfiLoadedImageProtocolGuid

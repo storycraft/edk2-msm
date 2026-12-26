@@ -162,6 +162,7 @@ READ_LOCK_STATUS   = TRUE
   INF MdeModulePkg/Universal/Variable/RuntimeDxe/VariableRuntimeDxe.inf
 
   INF MdeModulePkg/Universal/HiiDatabaseDxe/HiiDatabaseDxe.inf
+  INF FILE_GUID = 8e2b61c4-07da-4f35-b19c-5a40d3f7e682 UI = "Tf2HiiDatabase" MdeModulePkg/Universal/HiiDatabaseDxe/HiiDatabaseDxe.inf
 
   #
   # ACPI Support

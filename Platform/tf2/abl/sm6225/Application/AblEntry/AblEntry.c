@@ -2,7 +2,7 @@
   First program of our ABL image. It takes the place of the stock LinuxLoader, which is in the
   same volume under another name.
 
-  First start: fix the stock drivers, load our own ones and start the boot menu (BdsDxe). The
+  First start: load our drivers and start the boot menu (BdsDxe). The
   drivers are in a volume inside a file, otherwise the DXE core would start them on its own long
   before the display is on.
 
@@ -36,10 +36,18 @@ STATIC CONST EFI_GUID  mAcpiTableFile = {
   0x9622e42c, 0x8e38, 0x4a08, { 0x9e, 0x8f, 0x54, 0xf7, 0x84, 0x65, 0x2f, 0x6b }
 };
 
+STATIC CONST EFI_GUID  mHiiDatabaseFile = TF2_HII_DATABASE_FILE_GUID;
+
 STATIC EFI_GUID          mTf2AblGuid     = TF2_ABL_PROTOCOL_GUID;
 STATIC EFI_GUID          mTf2UsbHostGuid = TF2_USB_HOST_PROTOCOL_GUID;
 STATIC TF2_ABL_PROTOCOL  mAbl;
 
+/**
+  Find a driver that is already loaded, by the GUID of its file.
+
+  @return Its loaded image, or NULL.
+**/
+STATIC
 EFI_LOADED_IMAGE_PROTOCOL *
 FindLoaded (
   IN CONST EFI_GUID  *File
@@ -87,6 +95,13 @@ IsDone (
 {
   if (CompareGuid (File, &mBdsFile)) {
     return FALSE;
+  }
+
+  if (CompareGuid (File, &mHiiDatabaseFile)) {
+    //
+    // The menu drivers of such an XBL are used, and they are bound to its HiiDatabase.
+    //
+    return mAbl.MenuXbl;
   }
 
   return (BOOLEAN)(FindLoaded (CompareGuid (File, &mAcpiPlatformFile) ? &mAcpiTableFile : File) != NULL);
@@ -277,7 +292,6 @@ AblEntryMain (
       gRT->SetVariable (L"BootCurrent", &gEfiGlobalVariableGuid, 0, 0, NULL);
     }
 
-    PatchStockDrivers ();
     Status = LoadDrivers (&Bds);
   }
 

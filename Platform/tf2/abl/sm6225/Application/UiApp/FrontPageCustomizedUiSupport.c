@@ -722,8 +722,7 @@ UiCreateLanguageMenu (
     gLanguageToken = AllocateZeroPool ((OptionCount + 1) * sizeof (EFI_STRING_ID));
     ASSERT (gLanguageToken != NULL);
 
-    Status = gBS->LocateProtocol (&gEfiHiiStringProtocolGuid, NULL, (VOID **)&HiiString);
-    ASSERT_EFI_ERROR (Status);
+    HiiString = gHiiString;
 
     LangCode    = gLanguageString;
     OptionCount = 0;
