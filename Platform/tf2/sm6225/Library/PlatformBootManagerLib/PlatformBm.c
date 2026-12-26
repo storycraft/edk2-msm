@@ -35,7 +35,22 @@
 
 #include "PlatformBm.h"
 
+#include "../../Include/Tf2Abl.h"
+
 VOID XblLogInstall(VOID); // XblLog.c
+
+/**
+  TRUE if the XBL has our old boot menu and started this one. It then already did what must
+  happen only once.
+**/
+STATIC BOOLEAN MenuXbl(VOID)
+{
+  STATIC EFI_GUID   Guid = TF2_ABL_PROTOCOL_GUID;
+  TF2_ABL_PROTOCOL *Abl;
+
+  return !EFI_ERROR(gBS->LocateProtocol(&Guid, NULL, (VOID **)&Abl)) &&
+         Abl->MenuXbl;
+}
 
 #define DP_NODE_LEN(Type)                                                      \
   {                                                                            \
@@ -496,9 +511,8 @@ VOID SetAblVariable(CHAR16 *Name, UINT64 Value)
 /**
   Offer the stock Android boot loader (ABL) as the first boot option.
 
-  The stock PILDxe has already loaded the active "abl" partition and published
-  its firmware volume. What is left is what QcomBds did: set the variables that
-  LinuxLoader reads, then start it.
+  The option starts our AblEntry a second time, which then starts the stock
+  LinuxLoader. Set the variables that it reads, like QcomBds did.
 **/
 STATIC VOID RegisterAndroid(VOID)
 {
@@ -572,6 +586,17 @@ VOID PlatformRegisterOptionsAndKeys(VOID)
   GetPlatformOptions();
 
   //
+  // The menu of the XBL images up to v46. If the XBL is a stock one again, its saved
+  // option and volume down key are left over, and ours would not get the key. A key
+  // whose option is gone does not count.
+  //
+  if (!MenuXbl()) {
+    STATIC CONST EFI_GUID OldMenu = {
+        0x462caa21, 0x7614, 0x4503, {0x83, 0x6e, 0x8a, 0xb6, 0xf4, 0x66, 0x23, 0x31}};
+    RemoveFvBootOption(&OldMenu);
+  }
+
+  //
   // Register ENTER as CONTINUE key
   //
   // The power button sends SCAN_SUSPEND (which ABL reads) together with Enter.
@@ -629,7 +654,9 @@ VOID EFIAPI PlatformBootManagerBeforeConsole(VOID)
   //
   // Signal EndOfDxe PI Event
   //
-  EfiEventGroupSignal(&gEfiEndOfDxeEventGroupGuid);
+  if (!MenuXbl()) {
+    EfiEventGroupSignal(&gEfiEndOfDxeEventGroupGuid);
+  }
 
   //
   // Dispatch deferred images after EndOfDxe event.
@@ -879,7 +906,9 @@ VOID EFIAPI PlatformBootManagerAfterConsole(VOID)
   // Connect the rest of the devices.
   //
   Print(L"\n");
-  XblLogInstall();
+  if (!MenuXbl()) {
+    XblLogInstall();
+  }
   Print(L"[1] Connecting devices\n");
   EfiBootManagerConnectAll();
 

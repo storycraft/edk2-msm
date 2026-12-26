@@ -11,6 +11,7 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
 #include <Guid/MdeModuleHii.h>
 #include <Guid/GlobalVariable.h>
 
+#include <Protocol/LoadedImage.h>
 #include <Protocol/HiiConfigAccess.h>
 #include <Protocol/HiiString.h>
 
@@ -47,7 +48,7 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
 #define FRONT_PAGE_KEY_RESET     0x1001
 #define FRONT_PAGE_KEY_LANGUAGE  0x1002
 #define FRONT_PAGE_KEY_FILE      0x1003
-#define FRONT_PAGE_KEY_EDL       0x1004
+#define FRONT_PAGE_KEY_FASTBOOT  0x1004
 #define FRONT_PAGE_KEY_USB       0x1005
 #define FRONT_PAGE_KEY_DRIVER    0x2000
 
@@ -509,6 +510,48 @@ UiBootFromFile (
   UiStart (&Option);
 }
 
+//
+// fastboot.efi, which tools/make_abl.py puts next to this program.
+//
+STATIC CONST EFI_GUID  mFastbootFile = {
+  0x0f9a1c52, 0x6f0e, 0x4c7b, { 0x9d, 0x5e, 0x3b, 0x1f, 0x6a, 0x2c, 0x8d, 0x41 }
+};
+
+/**
+  Start the built in fastboot.efi: the PC sends the .efi file to start.
+**/
+STATIC
+VOID
+UiFastboot (
+  VOID
+  )
+{
+  EFI_STATUS                         Status;
+  EFI_INPUT_KEY                      Key;
+  EFI_LOADED_IMAGE_PROTOCOL          *Image;
+  MEDIA_FW_VOL_FILEPATH_DEVICE_PATH  Node;
+  EFI_DEVICE_PATH_PROTOCOL           *Path;
+  EFI_BOOT_MANAGER_LOAD_OPTION       Option;
+
+  Status = gBS->HandleProtocol (gImageHandle, &gEfiLoadedImageProtocolGuid, (VOID **)&Image);
+  if (!EFI_ERROR (Status)) {
+    EfiInitializeFwVolDevicepathNode (&Node, &mFastbootFile);
+    Path   = AppendDevicePathNode (DevicePathFromHandle (Image->DeviceHandle), (EFI_DEVICE_PATH_PROTOCOL *)&Node);
+    Status = (Path == NULL) ? EFI_NOT_FOUND :
+             EfiBootManagerInitializeLoadOption (&Option, 0, LoadOptionTypeBoot, LOAD_OPTION_ACTIVE, L"Fastboot", Path, NULL, 0);
+    if (Path != NULL) {
+      FreePool (Path);
+    }
+  }
+
+  if (EFI_ERROR (Status)) {
+    CreatePopUp (EFI_LIGHTGRAY | EFI_BACKGROUND_BLUE, &Key, L"", L"Fastboot cannot start.", L"Press a key to go back.", L"", NULL);
+    return;
+  }
+
+  UiStart (&Option);
+}
+
 /**
   This function processes the results of changes in configuration.
 
@@ -541,7 +584,7 @@ UiSupportLibCallbackHandler (
       (QuestionId != FRONT_PAGE_KEY_RESET) &&
       (QuestionId != FRONT_PAGE_KEY_LANGUAGE) &&
       (QuestionId != FRONT_PAGE_KEY_FILE) &&
-      (QuestionId != FRONT_PAGE_KEY_EDL) &&
+      (QuestionId != FRONT_PAGE_KEY_FASTBOOT) &&
       (QuestionId != FRONT_PAGE_KEY_USB))
   {
     return FALSE;
@@ -601,12 +644,8 @@ UiSupportLibCallbackHandler (
         UsbMenuShow ();
         break;
 
-      case FRONT_PAGE_KEY_EDL:
-        //
-        // The stock ResetRuntimeDxe expects just this string as reset data.
-        //
-        gRT->ResetSystem (EfiResetPlatformSpecific, EFI_SUCCESS, sizeof (L"EDL"), L"EDL");
-        *Status = EFI_UNSUPPORTED;
+      case FRONT_PAGE_KEY_FASTBOOT:
+        UiFastboot ();
         break;
 
       default:
@@ -792,6 +831,14 @@ UiCreateContinueMenu (
     );
   HiiCreateActionOpCode (
     StartOpCodeHandle,
+    FRONT_PAGE_KEY_FASTBOOT,
+    STRING_TOKEN (STR_FASTBOOT_PROMPT),
+    STRING_TOKEN (STR_FASTBOOT_HELP),
+    EFI_IFR_FLAG_CALLBACK,
+    0
+    );
+  HiiCreateActionOpCode (
+    StartOpCodeHandle,
     FRONT_PAGE_KEY_USB,
     STRING_TOKEN (STR_USB_PROMPT),
     STRING_TOKEN (STR_USB_HELP),
@@ -842,14 +889,6 @@ UiCreateResetMenu (
     FRONT_PAGE_KEY_RESET,
     STRING_TOKEN (STR_RESET_STRING),
     STRING_TOKEN (STR_RESET_STRING),
-    EFI_IFR_FLAG_CALLBACK,
-    0
-    );
-  HiiCreateActionOpCode (
-    StartOpCodeHandle,
-    FRONT_PAGE_KEY_EDL,
-    STRING_TOKEN (STR_EDL_PROMPT),
-    STRING_TOKEN (STR_EDL_HELP),
     EFI_IFR_FLAG_CALLBACK,
     0
     );

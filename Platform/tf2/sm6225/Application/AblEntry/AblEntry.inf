@@ -1,0 +1,38 @@
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = AblEntry
+  # The file GUID of the stock LinuxLoader. The stock BDS starts ABL by its name "LinuxLoader"
+  # (tools/make_abl.py sets it), our XBL images start it by this GUID.
+  FILE_GUID                      = f536d559-459f-48fa-8bbc-43b554ecae8d
+  MODULE_TYPE                    = UEFI_APPLICATION
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = AblEntryMain
+
+[Sources]
+  AblEntry.c
+  StockPatch.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  CacheMaintenanceLib
+  DevicePathLib
+  DxeServicesLib
+  DxeServicesTableLib
+  MemoryAllocationLib
+  UefiApplicationEntryPoint
+  UefiBootServicesTableLib
+  UefiLib
+  UefiRuntimeServicesTableLib
+
+[Guids]
+  gEfiGlobalVariableGuid
+
+[Protocols]
+  gEfiBdsArchProtocolGuid
+  gEfiCpuArchProtocolGuid
+  gEfiLoadedImageProtocolGuid

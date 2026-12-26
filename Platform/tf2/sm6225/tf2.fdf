@@ -142,7 +142,7 @@ READ_LOCK_STATUS   = TRUE
   #
   # USB Host Support
   #
-  INF Platform/tf2/sm6225/Drivers/PackDxe/PackDxe.inf
+  INF Platform/tf2/sm6225/Application/AblEntry/AblEntry.inf
   INF Platform/tf2/sm6225/Drivers/UsbHostDxe/UsbHostDxe.inf
   INF MdeModulePkg/Bus/Pci/XhciDxe/XhciDxe.inf
   INF MdeModulePkg/Bus/Usb/UsbBusDxe/UsbBusDxe.inf

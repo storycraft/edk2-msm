@@ -1,7 +1,7 @@
 # tf2 (QCM4325, 800x1280).
 #
-# The board runs its stock XBL core. Only the menu, ACPI, ext4 and USB host modules of this
-# build are used: they are put into the XBL next to the stock drivers.
+# The board runs its stock drivers from the XBL. Only the menu, ACPI, ext4 and USB host modules of
+# this build are used: tools/make_abl.py puts them into the ABL image next to the stock ABL.
 
 [Defines]
   VENDOR_NAME                    = tf2
@@ -32,6 +32,9 @@
   gRenegadePkgTokenSpaceGuid.PcdDeviceProduct|"tf2"
   gRenegadePkgTokenSpaceGuid.PcdDeviceCodeName|"tf2"
 
+  # Our UiApp, see its INF file: 7B0E94D2-3A6F-4C18-9E57-C20D81F5A36B
+  gEfiMdeModulePkgTokenSpaceGuid.PcdBootManagerMenuFile|{ 0xd2, 0x94, 0x0e, 0x7b, 0x6f, 0x3a, 0x18, 0x4c, 0x9e, 0x57, 0xc2, 0x0d, 0x81, 0xf5, 0xa3, 0x6b }
+
   # Seconds to press volume down for the menu
   gEfiMdePkgTokenSpaceGuid.PcdPlatformBootTimeOut|5
 
@@ -54,7 +57,7 @@
   # Read-only ext4 driver
   Features/Ext4Pkg/Ext4Dxe/Ext4Dxe.inf
 
-  # Boot menu with Android, file, EDL, USB and Windows support for this board
+  # Boot menu with Android, file, Fastboot, USB and Windows support for this board
   Platform/tf2/sm6225/Application/UiApp/UiApp.inf {
     <LibraryClasses>
       NULL|MdeModulePkg/Library/DeviceManagerUiLib/DeviceManagerUiLib.inf
@@ -68,8 +71,5 @@
   Platform/tf2/sm6225/Drivers/UsbHostDxe/UsbHostTestDxe.inf
   MdeModulePkg/Bus/Pci/XhciDxe/XhciDxe.inf
 
-  # Unpacks the modules that tools/make_core.py puts into the LZMA volume
-  Platform/tf2/sm6225/Drivers/PackDxe/PackDxe.inf {
-    <LibraryClasses>
-      NULL|MdeModulePkg/Library/LzmaCustomDecompressLib/LzmaCustomDecompressLib.inf
-  }
+  # First program of the ABL image: fixes the stock drivers, loads the modules above, starts the menu
+  Platform/tf2/sm6225/Application/AblEntry/AblEntry.inf
