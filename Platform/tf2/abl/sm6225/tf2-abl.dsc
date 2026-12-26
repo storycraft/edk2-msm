@@ -50,16 +50,17 @@
   gEfiMdeModulePkgTokenSpaceGuid.PcdConOutColumn|0
 
 [LibraryClasses.common]
+!if $(TARGET) == RELEASE
+  # No debug messages: FrameBufferSerialPortLib would draw them over the splash screen and the menu.
+  # The error screen for the stock drivers (XblLog.c) draws its text itself and stays.
+  DebugLib|MdePkg/Library/BaseDebugLibNull/BaseDebugLibNull.inf
+!endif
   PlatformBootManagerLib|Platform/tf2/abl/sm6225/Library/PlatformBootManagerLib/PlatformBootManagerLib.inf
   BaseUcs2Utf8Lib|RedfishPkg/Library/BaseUcs2Utf8Lib/BaseUcs2Utf8Lib.inf
 
 # The type of a module counts more than "common", and QcomCommonDsc.inc sets it for some types.
 [LibraryClasses.common, LibraryClasses.common.DXE_DRIVER, LibraryClasses.common.UEFI_DRIVER, LibraryClasses.common.UEFI_APPLICATION, LibraryClasses.common.DXE_RUNTIME_DRIVER]
   UefiHiiServicesLib|Platform/tf2/abl/sm6225/Library/UefiHiiServicesLib/UefiHiiServicesLib.inf
-
-# USB and ext4: their error messages would be drawn over the splash screen (FrameBufferSerialPortLib).
-[LibraryClasses.common.UEFI_DRIVER]
-  DebugLib|MdePkg/Library/BaseDebugLibNull/BaseDebugLibNull.inf
 
 [Components.common]
   # Read-only ext4 driver
