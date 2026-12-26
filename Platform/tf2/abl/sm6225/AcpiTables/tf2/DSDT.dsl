@@ -91,6 +91,8 @@ Include("touch.dsl");
         Include("uart.dsl");
         Include("board.dsl");
 
+        Include("keys.dsl");
+
         Include("btns.dsl");
 
         Include("pep_lpi.dsl");
