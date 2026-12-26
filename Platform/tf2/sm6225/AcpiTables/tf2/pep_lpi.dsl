@@ -59,28 +59,7 @@
                 {
                     Name (_HID, "ACPI0010" /* Processor Container Device */)  // _HID: Hardware ID
                     Name (_UID, 0x20)  // _UID: Unique ID
-                    Device (CPU4)
-                    {
-                        Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
-                        Name (_UID, 0x04)  // _UID: Unique ID
-                        Method (_STA, 0, NotSerialized)  // _STA: Status
-                        {
-                            Return (0x0F)
-                        }
-
-                    }
-
-                    Device (CPU5)
-                    {
-                        Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
-                        Name (_UID, 0x05)  // _UID: Unique ID
-                        Method (_STA, 0, NotSerialized)  // _STA: Status
-                        {
-                            Return (0x0F)
-                        }
-
-                    }
-
+                    // CPU4 and CPU5 (cores 0x100 and 0x101) do not start on this board: no device, no MADT entry
                     Device (CPU6)
                     {
                         Name (_HID, "ACPI0007" /* Processor Device */)  // _HID: Hardware ID
