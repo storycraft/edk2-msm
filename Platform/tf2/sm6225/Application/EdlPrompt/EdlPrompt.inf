@@ -1,0 +1,29 @@
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = EdlPrompt
+  # The file GUID of the stock QcomChargerApp. tools/make_xbl.py puts this program in its place, under its name.
+  FILE_GUID                      = eee9c2b1-16ca-4f34-87ea-2e6d1e160cc4
+  MODULE_TYPE                    = UEFI_APPLICATION
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = EdlPromptMain
+
+[Sources]
+  EdlPrompt.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+
+[LibraryClasses]
+  BaseLib
+  DebugLib
+  DxeServicesTableLib
+  MemoryAllocationLib
+  UefiApplicationEntryPoint
+  UefiBootServicesTableLib
+  UefiLib
+  UefiRuntimeServicesTableLib
+
+[Protocols]
+  gEfiFirmwareVolume2ProtocolGuid
+  gEfiSimpleTextInProtocolGuid

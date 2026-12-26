@@ -2,6 +2,7 @@
 #
 # The board runs its stock drivers from the XBL. Only the menu, ACPI, ext4 and USB host modules of
 # this build are used: tools/make_abl.py puts them into the ABL image next to the stock ABL.
+# The XBL image gets only the program EdlPrompt (tools/make_xbl.py).
 
 [Defines]
   VENDOR_NAME                    = tf2
@@ -73,3 +74,6 @@
 
   # First program of the ABL image: fixes the stock drivers, loads the modules above, starts the menu
   Platform/tf2/sm6225/Application/AblEntry/AblEntry.inf
+
+  # The EDL prompt of the XBL image (tools/make_xbl.py)
+  Platform/tf2/sm6225/Application/EdlPrompt/EdlPrompt.inf
