@@ -1,6 +1,6 @@
 # tf2 (QCM4325, 800x1280).
 #
-# The board runs its stock XBL core. Only the menu, ACPI and ext4 modules of this
+# The board runs its stock XBL core. Only the menu, ACPI, ext4 and USB host modules of this
 # build are used: they are put into the XBL next to the stock drivers.
 
 [Defines]
@@ -54,11 +54,22 @@
   # Read-only ext4 driver
   Features/Ext4Pkg/Ext4Dxe/Ext4Dxe.inf
 
-  # Boot menu with Android, Fastboot, file, EDL and Windows support for this board
+  # Boot menu with Android, file, EDL, USB and Windows support for this board
   Platform/tf2/sm6225/Application/UiApp/UiApp.inf {
     <LibraryClasses>
       NULL|MdeModulePkg/Library/DeviceManagerUiLib/DeviceManagerUiLib.inf
       NULL|MdeModulePkg/Library/BootManagerUiLib/BootManagerUiLib.inf
       NULL|MdeModulePkg/Library/BootMaintenanceManagerUiLib/BootMaintenanceManagerUiLib.inf
       PcdLib|MdePkg/Library/DxePcdLib/DxePcdLib.inf
+  }
+
+  # USB host mode: the controller, and the drivers that the stock firmware does not have
+  Platform/tf2/sm6225/Drivers/UsbHostDxe/UsbHostDxe.inf
+  Platform/tf2/sm6225/Drivers/UsbHostDxe/UsbHostTestDxe.inf
+  MdeModulePkg/Bus/Pci/XhciDxe/XhciDxe.inf
+
+  # Unpacks the modules that tools/make_core.py puts into the LZMA volume
+  Platform/tf2/sm6225/Drivers/PackDxe/PackDxe.inf {
+    <LibraryClasses>
+      NULL|MdeModulePkg/Library/LzmaCustomDecompressLib/LzmaCustomDecompressLib.inf
   }

@@ -28,12 +28,12 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
 #include <Library/FileExplorerLib.h>
 #include <Library/IoLib.h>
 #include <Protocol/GraphicsOutput.h>
-#include <Protocol/LoadedImage.h>
 #include <Protocol/SimpleTextInEx.h>
 #include "FrontPageCustomizedUiSupport.h"
 #include "LoaderTrace.h"
 #include "TouchWindows.h"
 #include "BoardCores.h"
+#include "UsbMenu.h"
 
 //
 // This is the VFR compiler generated header file which defines the
@@ -48,7 +48,7 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
 #define FRONT_PAGE_KEY_LANGUAGE  0x1002
 #define FRONT_PAGE_KEY_FILE      0x1003
 #define FRONT_PAGE_KEY_EDL       0x1004
-#define FRONT_PAGE_KEY_FASTBOOT  0x1005
+#define FRONT_PAGE_KEY_USB       0x1005
 #define FRONT_PAGE_KEY_DRIVER    0x2000
 
 typedef struct {
@@ -427,6 +427,12 @@ UiStart (
   Print (L"\n");
   CoreHideDisabled ();
   TouchPrepare ();
+  //
+  // Host mode stays on whatever is in the micro-B port: an operating system cannot switch
+  // the controller, but it sees the internal hub leave and come back. A program that wants
+  // the device mode, such as fastboot.efi, gets it from the USB driver.
+  //
+  UsbMenuMode (Tf2UsbHost);
   Print (L"\nStarting the file...\n");
   gST->ConIn->Reset (gST->ConIn, FALSE);
   UiPlainEnter (TRUE);
@@ -441,6 +447,7 @@ UiStart (
   //
   // Only reached when the file could not start or returned.
   //
+  UsbMenuMode (Tf2UsbAuto);
   Print (L"\nThe file returned: %r\nPress a key to go back to the menu.\n", Option->Status);
   gST->ConIn->Reset (gST->ConIn, FALSE);
   while (gST->ConIn->ReadKeyStroke (gST->ConIn, &Key) == EFI_NOT_READY) {
@@ -502,48 +509,6 @@ UiBootFromFile (
   UiStart (&Option);
 }
 
-//
-// fastboot.efi, which tools/make_core.py puts next to this program.
-//
-STATIC CONST EFI_GUID  mFastbootFile = {
-  0x0f9a1c52, 0x6f0e, 0x4c7b, { 0x9d, 0x5e, 0x3b, 0x1f, 0x6a, 0x2c, 0x8d, 0x41 }
-};
-
-/**
-  Start the built in fastboot.efi: the PC sends the .efi file to start.
-**/
-STATIC
-VOID
-UiFastboot (
-  VOID
-  )
-{
-  EFI_STATUS                         Status;
-  EFI_INPUT_KEY                      Key;
-  EFI_LOADED_IMAGE_PROTOCOL          *Image;
-  MEDIA_FW_VOL_FILEPATH_DEVICE_PATH  Node;
-  EFI_DEVICE_PATH_PROTOCOL           *Path;
-  EFI_BOOT_MANAGER_LOAD_OPTION       Option;
-
-  Status = gBS->HandleProtocol (gImageHandle, &gEfiLoadedImageProtocolGuid, (VOID **)&Image);
-  if (!EFI_ERROR (Status)) {
-    EfiInitializeFwVolDevicepathNode (&Node, &mFastbootFile);
-    Path   = AppendDevicePathNode (DevicePathFromHandle (Image->DeviceHandle), (EFI_DEVICE_PATH_PROTOCOL *)&Node);
-    Status = (Path == NULL) ? EFI_NOT_FOUND :
-             EfiBootManagerInitializeLoadOption (&Option, 0, LoadOptionTypeBoot, LOAD_OPTION_ACTIVE, L"Fastboot", Path, NULL, 0);
-    if (Path != NULL) {
-      FreePool (Path);
-    }
-  }
-
-  if (EFI_ERROR (Status)) {
-    CreatePopUp (EFI_LIGHTGRAY | EFI_BACKGROUND_BLUE, &Key, L"", L"Fastboot cannot start.", L"Press a key to go back.", L"", NULL);
-    return;
-  }
-
-  UiStart (&Option);
-}
-
 /**
   This function processes the results of changes in configuration.
 
@@ -577,7 +542,7 @@ UiSupportLibCallbackHandler (
       (QuestionId != FRONT_PAGE_KEY_LANGUAGE) &&
       (QuestionId != FRONT_PAGE_KEY_FILE) &&
       (QuestionId != FRONT_PAGE_KEY_EDL) &&
-      (QuestionId != FRONT_PAGE_KEY_FASTBOOT))
+      (QuestionId != FRONT_PAGE_KEY_USB))
   {
     return FALSE;
   }
@@ -632,8 +597,8 @@ UiSupportLibCallbackHandler (
         UiBootFromFile ();
         break;
 
-      case FRONT_PAGE_KEY_FASTBOOT:
-        UiFastboot ();
+      case FRONT_PAGE_KEY_USB:
+        UsbMenuShow ();
         break;
 
       case FRONT_PAGE_KEY_EDL:
@@ -827,9 +792,9 @@ UiCreateContinueMenu (
     );
   HiiCreateActionOpCode (
     StartOpCodeHandle,
-    FRONT_PAGE_KEY_FASTBOOT,
-    STRING_TOKEN (STR_FASTBOOT_PROMPT),
-    STRING_TOKEN (STR_FASTBOOT_HELP),
+    FRONT_PAGE_KEY_USB,
+    STRING_TOKEN (STR_USB_PROMPT),
+    STRING_TOKEN (STR_USB_HELP),
     EFI_IFR_FLAG_CALLBACK,
     0
     );

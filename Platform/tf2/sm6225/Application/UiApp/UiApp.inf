@@ -39,6 +39,8 @@
   TouchWindows.h
   BoardCores.c
   BoardCores.h
+  UsbMenu.c
+  UsbMenu.h
   FrontPageCustomizedUi.h
   FrontPageCustomizedUiSupport.h
 
@@ -80,6 +82,7 @@
   gEfiGraphicsOutputProtocolGuid                ## CONSUMES
   gEfiChipInfoProtocolGuid                      ## SOMETIMES_CONSUMES
   gEfiLoadedImageProtocolGuid                   ## CONSUMES
+  gEfiUsbIoProtocolGuid                         ## SOMETIMES_CONSUMES
   gEfiSmbiosProtocolGuid                        ## CONSUMES
   gEfiHiiConfigAccessProtocolGuid               ## CONSUMES
   gEfiSimpleTextInputExProtocolGuid             ## SOMETIMES_CONSUMES
