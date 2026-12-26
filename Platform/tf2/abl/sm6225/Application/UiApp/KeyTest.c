@@ -84,9 +84,11 @@ STATIC EFI_GUID  mStockSpmiGuid = {
 };
 
 //
-// No node of Android's device tree names these. The test stops after two free ones.
+// Android's device tree has these for devices that this board does not use: a third camera (28, 51),
+// NFC (70, 69), the SD card slot (88) and SPI ports (2, 3, 15, 16, 17). Pins that it does not name
+// can be protected: a look at pin 56 resets the board. The test stops after two free ones.
 //
-STATIC CONST UINT8  mPins[] = { 56, 57, 58, 59, 61, 62, 63, 64 };
+STATIC CONST UINT8  mPins[] = { 28, 51, 70, 69, 88, 2, 3, 15, 16, 17 };
 
 STATIC STOCK_SPMI  *mSpmi;
 STATIC UINT32      mGicWords;
@@ -420,6 +422,7 @@ TestPin (
   IN UINT32  Number
   )
 {
+  EFI_INPUT_KEY  Key;
   EFI_TPL  Tpl;
   UINT32   Control;
   UINT32   Interrupt;
@@ -430,9 +433,20 @@ TestPin (
   BOOLEAN  Follows;
 
   //
-  // Shown before the first access: a protected pin resets the board.
+  // Asked before the first access: a protected pin resets the board, and can then be skipped.
   //
-  Print (L"   Pin %d: ", Number);
+  Print (L"   Pin %d: Power = test, Volume down = skip ", Number);
+  UiDropKeys ();
+  while (EFI_ERROR (gST->ConIn->ReadKeyStroke (gST->ConIn, &Key))) {
+    gBS->Stall (20000);
+  }
+
+  if (Key.ScanCode == SCAN_DOWN) {
+    Print (L"\r   Pin %d: skipped                              \n", Number);
+    return FALSE;
+  }
+
+  Print (L"\r   Pin %d: testing...                           \r   Pin %d: ", Number, Number);
   Control = Get (PIN (Number) + PIN_CONTROL);
   if (((Control & (BIT9 | (0xF << 2))) != 0) || ((Control & 3) == PIN_PULL_UP)) {
     Print (L"in use (%x), not touched\n", Control);
@@ -513,7 +527,7 @@ KeyTestShow (
     }
   }
 
-  Print (L"\n3. Free pins (if the board restarts here, note the last number)\n");
+  Print (L"\n3. Free pins (if the board restarts, skip that pin next time)\n");
   Good = 0;
   for (Index = 0; (Index < ARRAY_SIZE (mPins)) && (Good < 2); Index++) {
     Good += TestPin (mPins[Index]) ? 1 : 0;

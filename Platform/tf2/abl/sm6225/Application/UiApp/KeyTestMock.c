@@ -1,8 +1,8 @@
 /** @file
   Stand-in for the registers of the board, for the key check in QEMU. Empty unless KEY_TEST_MOCK is defined.
 
-  Channel 5 has the keys, 7 is another source of ours, 9 the same block of another owner. Pin 56 is
-  connected, 57 in use, 58 and 59 are free. Every 40 looks at the status a key goes down or up.
+  Channel 5 has the keys, 7 is another source of ours, 9 the same block of another owner. Pin 28 is
+  connected, 51 in use, 70 and 69 are free. Every 40 looks at the status a key goes down or up.
 **/
 #include <Uefi.h>
 #include <Library/BaseLib.h>
@@ -19,6 +19,26 @@ STATIC UINT32   mStep;
 STATIC UINT32   mPinControl[4] = { 1, 0x201, 1, 1 };
 STATIC UINT32   mPinInt[4];
 STATIC UINT32   mPinStatus[4];
+
+STATIC
+UINTN
+MockPin (
+  IN UINTN  Address
+  )
+{
+  switch (Address >> 12) {
+    case 0x500 + 28:
+      return 0;
+    case 0x500 + 51:
+      return 1;
+    case 0x500 + 70:
+      return 2;
+    case 0x500 + 69:
+      return 3;
+    default:
+      return 4;
+  }
+}
 
 UINT32
 MockSpmi (
@@ -103,8 +123,8 @@ MockRead (
     CpuDeadLoop ();     // page of another owner
   }
 
-  Pin = (Address - 0x00500000) / 0x1000 - 56;
-  if ((Address >= 0x00538000) && (Pin < 4)) {
+  Pin = MockPin (Address);
+  if (Pin < 4) {
     switch (Address & 0xFFF) {
       case 0:
         return mPinControl[Pin];
@@ -149,8 +169,8 @@ MockWrite (
       return;
   }
 
-  Pin = (Address - 0x00500000) / 0x1000 - 56;
-  if ((Address >= 0x00538000) && (Pin < 4)) {
+  Pin = MockPin (Address);
+  if (Pin < 4) {
     switch (Address & 0xFFF) {
       case 0:
         if ((((Value ^ mPinControl[Pin]) & 2) != 0) && (mPinInt[Pin] == 0x7D)) {
