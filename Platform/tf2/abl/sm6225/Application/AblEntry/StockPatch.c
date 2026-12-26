@@ -1,6 +1,6 @@
 /** @file
-  Fixes for two stock drivers of the XBL. The XBL images v3 to v46 have them in the files
-  (tools/make_core.py); here they are made in memory, so that the XBL can stay stock.
+  Fix for a stock driver of the XBL. The XBL images v3 to v46 have it in the file; here it is made
+  in memory, so that the XBL can stay stock.
 **/
 #include "AblEntry.h"
 
@@ -23,16 +23,6 @@ STATIC CONST STOCK_PATCH  mPatches[] = {
     L"HiiDatabase", 0x23000, 0x21400, 8,
     { 0 },
     { 1 }
-  },
-  {
-    //
-    // The power key sends Enter together with scan code 0x102, which ABL reads:
-    //   cbz w0, +0x68; mov w17, #0x102; movk w17, #0xd, lsl #16; str w17, [sp, #0x18]
-    //
-    { 0x5bd181db, 0x0487, 0x4f1a, { 0xae, 0x73, 0x82, 0x0e, 0x16, 0x56, 0x11, 0xb3 } },
-    L"ButtonsDxe", 0, 0x3734, 16,
-    { 0x10, 0x1c, 0x00, 0x12, 0x30, 0x03, 0x00, 0x34, 0x51, 0x20, 0x80, 0x52, 0xf1, 0x33, 0x00, 0x79 },
-    { 0x40, 0x03, 0x00, 0x34, 0x51, 0x20, 0x80, 0x52, 0xb1, 0x01, 0xa0, 0x72, 0xf1, 0x1b, 0x00, 0xb9 }
   }
 };
 

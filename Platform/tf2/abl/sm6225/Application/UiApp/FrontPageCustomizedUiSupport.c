@@ -320,11 +320,10 @@ UiHandOver (
 }
 
 //
-// The power key arrives as Enter plus a vendor scan code, which the Android boot
-// loader reads. Other programs, such as the Windows Boot Manager, take a key with
-// a scan code for a function key, so hide the code from them.
+// The power key arrives as SCAN_SUSPEND, which the Android boot loader reads and the
+// menu takes for Enter. Started files, such as the Windows Boot Manager, do not know
+// it, so they get a plain Enter.
 //
-#define UI_SCAN_POWER  0x0102
 
 STATIC EFI_INPUT_READ_KEY                 mReadKey;
 STATIC EFI_INPUT_READ_KEY_EX              mReadKeyEx;
@@ -341,7 +340,7 @@ UiReadKey (
   EFI_STATUS  Status;
 
   Status = mReadKey (This, Key);
-  if (!EFI_ERROR (Status) && (Key->ScanCode == UI_SCAN_POWER)) {
+  if (!EFI_ERROR (Status) && (Key->ScanCode == SCAN_SUSPEND)) {
     Key->ScanCode    = SCAN_NULL;
     Key->UnicodeChar = CHAR_CARRIAGE_RETURN;
   }
@@ -360,7 +359,7 @@ UiReadKeyEx (
   EFI_STATUS  Status;
 
   Status = mReadKeyEx (This, KeyData);
-  if (!EFI_ERROR (Status) && (KeyData->Key.ScanCode == UI_SCAN_POWER)) {
+  if (!EFI_ERROR (Status) && (KeyData->Key.ScanCode == SCAN_SUSPEND)) {
     KeyData->Key.ScanCode    = SCAN_NULL;
     KeyData->Key.UnicodeChar = CHAR_CARRIAGE_RETURN;
   }

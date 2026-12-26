@@ -597,11 +597,11 @@ VOID PlatformRegisterOptionsAndKeys(VOID)
   }
 
   //
-  // Register ENTER as CONTINUE key
+  // Register the power button as CONTINUE key. It sends SCAN_SUSPEND, and Enter with
+  // it on the XBL images up to v46.
   //
-  // The power button sends SCAN_SUSPEND (which ABL reads) together with Enter.
-  Enter.ScanCode    = 0x102;
-  Enter.UnicodeChar = CHAR_CARRIAGE_RETURN;
+  Enter.ScanCode    = SCAN_SUSPEND;
+  Enter.UnicodeChar = MenuXbl() ? CHAR_CARRIAGE_RETURN : CHAR_NULL;
   Status            = EfiBootManagerRegisterContinueKeyOption(0, &Enter, NULL);
   ASSERT_EFI_ERROR(Status);
 

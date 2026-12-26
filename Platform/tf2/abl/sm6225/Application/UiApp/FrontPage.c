@@ -1231,7 +1231,7 @@ SetupResetReminder (
     //
     do {
       CreatePopUp (EFI_LIGHTGRAY | EFI_BACKGROUND_BLUE, &Key, StringBuffer1, StringBuffer2, NULL);
-    } while (Key.UnicodeChar != CHAR_CARRIAGE_RETURN);
+    } while ((Key.UnicodeChar != CHAR_CARRIAGE_RETURN) && (Key.ScanCode != SCAN_SUSPEND));
 
     FreePool (StringBuffer1);
     FreePool (StringBuffer2);
