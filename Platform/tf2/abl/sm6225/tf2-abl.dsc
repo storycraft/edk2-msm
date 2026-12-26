@@ -2,11 +2,10 @@
 #
 # The board runs its stock drivers from the XBL. Only the menu, ACPI, ext4 and USB host modules of
 # this build are used: tools/make_abl.py puts them into the ABL image next to the stock ABL.
-# The XBL image gets only the program EdlPrompt (tools/make_xbl.py).
 
 [Defines]
   VENDOR_NAME                    = tf2
-  PLATFORM_NAME                  = tf2
+  PLATFORM_NAME                  = tf2-abl
   PLATFORM_GUID                  = 4b7f3c0e-52d1-4c55-8a7e-0d3e6b1f9c24
   PLATFORM_VERSION               = 0.1
   DSC_SPECIFICATION              = 0x00010019
@@ -14,8 +13,8 @@
   SUPPORTED_ARCHITECTURES        = AARCH64
   BUILD_TARGETS                  = DEBUG|RELEASE
   SKUID_IDENTIFIER               = DEFAULT
-  FLASH_DEFINITION               = Platform/tf2/sm6225/tf2.fdf
-  DEVICE_DXE_FV_COMPONENTS       = Platform/tf2/sm6225/tf2.fdf.inc
+  FLASH_DEFINITION               = Platform/tf2/abl/sm6225/tf2-abl.fdf
+  DEVICE_DXE_FV_COMPONENTS       = Platform/tf2/abl/sm6225/tf2-abl.fdf.inc
 
   # Slot a is not usable on this board
   AB_SLOTS_SUPPORT               = FALSE
@@ -51,7 +50,7 @@
   gEfiMdeModulePkgTokenSpaceGuid.PcdConOutColumn|0
 
 [LibraryClasses.common]
-  PlatformBootManagerLib|Platform/tf2/sm6225/Library/PlatformBootManagerLib/PlatformBootManagerLib.inf
+  PlatformBootManagerLib|Platform/tf2/abl/sm6225/Library/PlatformBootManagerLib/PlatformBootManagerLib.inf
   BaseUcs2Utf8Lib|RedfishPkg/Library/BaseUcs2Utf8Lib/BaseUcs2Utf8Lib.inf
 
 [Components.common]
@@ -59,7 +58,7 @@
   Features/Ext4Pkg/Ext4Dxe/Ext4Dxe.inf
 
   # Boot menu with Android, file, Fastboot, USB and Windows support for this board
-  Platform/tf2/sm6225/Application/UiApp/UiApp.inf {
+  Platform/tf2/abl/sm6225/Application/UiApp/UiApp.inf {
     <LibraryClasses>
       NULL|MdeModulePkg/Library/DeviceManagerUiLib/DeviceManagerUiLib.inf
       NULL|MdeModulePkg/Library/BootManagerUiLib/BootManagerUiLib.inf
@@ -68,12 +67,10 @@
   }
 
   # USB host mode: the controller, and the drivers that the stock firmware does not have
-  Platform/tf2/sm6225/Drivers/UsbHostDxe/UsbHostDxe.inf
-  Platform/tf2/sm6225/Drivers/UsbHostDxe/UsbHostTestDxe.inf
+  Platform/tf2/abl/sm6225/Drivers/UsbHostDxe/UsbHostDxe.inf
+  Platform/tf2/abl/sm6225/Drivers/UsbHostDxe/UsbHostTestDxe.inf
   MdeModulePkg/Bus/Pci/XhciDxe/XhciDxe.inf
 
   # First program of the ABL image: fixes the stock drivers, loads the modules above, starts the menu
-  Platform/tf2/sm6225/Application/AblEntry/AblEntry.inf
+  Platform/tf2/abl/sm6225/Application/AblEntry/AblEntry.inf
 
-  # The EDL prompt of the XBL image (tools/make_xbl.py)
-  Platform/tf2/sm6225/Application/EdlPrompt/EdlPrompt.inf
