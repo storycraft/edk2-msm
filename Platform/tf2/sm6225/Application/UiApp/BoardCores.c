@@ -49,9 +49,8 @@ CoreDisabledMask (
 
 STATIC
 EFI_ACPI_DESCRIPTION_HEADER *
-BoardFindAcpiTable (
-  IN UINT32  Signature,
-  IN UINT64  OemTableId  OPTIONAL
+CoreFindMadt (
+  VOID
   )
 {
   EFI_ACPI_6_0_ROOT_SYSTEM_DESCRIPTION_POINTER  *Rsdp;
@@ -66,47 +65,12 @@ BoardFindAcpiTable (
   Xsdt = (EFI_ACPI_DESCRIPTION_HEADER *)(UINTN)Rsdp->XsdtAddress;
   for (Offset = sizeof (*Xsdt); Offset + sizeof (UINT64) <= Xsdt->Length; Offset += sizeof (UINT64)) {
     Table = (EFI_ACPI_DESCRIPTION_HEADER *)(UINTN)ReadUnaligned64 ((UINT64 *)((UINT8 *)Xsdt + Offset));
-    if ((Table != NULL) && (Table->Signature == Signature) &&
-        ((OemTableId == 0) || (ReadUnaligned64 ((UINT64 *)&Table->OemTableId) == OemTableId)))
-    {
+    if ((Table != NULL) && (Table->Signature == EFI_ACPI_6_0_MULTIPLE_APIC_DESCRIPTION_TABLE_SIGNATURE)) {
       return Table;
     }
   }
 
   return NULL;
-}
-
-EFI_STATUS
-BoardHideGpu (
-  VOID
-  )
-{
-  EFI_ACPI_DESCRIPTION_HEADER  *Ssdt;
-  UINT8                        *Aml;
-  UINTN                        Offset;
-
-  Ssdt = BoardFindAcpiTable (
-           EFI_ACPI_6_0_SECONDARY_SYSTEM_DESCRIPTION_TABLE_SIGNATURE,
-           SIGNATURE_64 ('T', 'F', '2', 'G', 'P', 'U', ' ', ' ')
-           );
-  if (Ssdt == NULL) {
-    return EFI_NOT_FOUND;
-  }
-
-  //
-  // Name (GPUE, One) is 08 'GPUE' 01
-  //
-  Aml = (UINT8 *)Ssdt;
-  for (Offset = sizeof (*Ssdt); Offset + 6 <= Ssdt->Length; Offset++) {
-    if ((Aml[Offset] == 0x08) && (CompareMem (&Aml[Offset + 1], "GPUE", 4) == 0) && (Aml[Offset + 5] == 0x01)) {
-      Aml[Offset + 5] = 0x00;
-      Ssdt->Checksum  = 0;
-      Ssdt->Checksum  = CalculateCheckSum8 (Aml, Ssdt->Length);
-      return EFI_SUCCESS;
-    }
-  }
-
-  return EFI_NOT_FOUND;
 }
 
 VOID
@@ -127,7 +91,7 @@ CoreHideDisabled (
   Status = CoreDisabledMask (&Mask);
   Print (L"Disabled in the chip: %02x (%r)\n", Mask, Status);
   Hide = Mask | BOARD_DISABLED_CORES;
-  Madt = BoardFindAcpiTable (EFI_ACPI_6_0_MULTIPLE_APIC_DESCRIPTION_TABLE_SIGNATURE, 0);
+  Madt = CoreFindMadt ();
   if (Madt == NULL) {
     Print (L"CPU cores: no ACPI table\n");
     return;

@@ -49,7 +49,6 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
 #define FRONT_PAGE_KEY_FILE      0x1003
 #define FRONT_PAGE_KEY_EDL       0x1004
 #define FRONT_PAGE_KEY_USB       0x1005
-#define FRONT_PAGE_KEY_GPU       0x1006
 #define FRONT_PAGE_KEY_DRIVER    0x2000
 
 typedef struct {
@@ -538,15 +537,12 @@ UiSupportLibCallbackHandler (
   OUT EFI_STATUS                  *Status
   )
 {
-  EFI_INPUT_KEY  Key;
-
   if ((QuestionId != FRONT_PAGE_KEY_CONTINUE) &&
       (QuestionId != FRONT_PAGE_KEY_RESET) &&
       (QuestionId != FRONT_PAGE_KEY_LANGUAGE) &&
       (QuestionId != FRONT_PAGE_KEY_FILE) &&
       (QuestionId != FRONT_PAGE_KEY_EDL) &&
-      (QuestionId != FRONT_PAGE_KEY_USB) &&
-      (QuestionId != FRONT_PAGE_KEY_GPU))
+      (QuestionId != FRONT_PAGE_KEY_USB))
   {
     return FALSE;
   }
@@ -603,17 +599,6 @@ UiSupportLibCallbackHandler (
 
       case FRONT_PAGE_KEY_USB:
         UsbMenuShow ();
-        break;
-
-      case FRONT_PAGE_KEY_GPU:
-        CreatePopUp (
-          EFI_LIGHTGRAY | EFI_BACKGROUND_BLUE,
-          &Key,
-          EFI_ERROR (BoardHideGpu ()) ? L"The GPU is off already" : L"GPU off until the next restart",
-          L"Start Windows with Boot from file",
-          L"Press a key",
-          NULL
-          );
         break;
 
       case FRONT_PAGE_KEY_EDL:
@@ -810,14 +795,6 @@ UiCreateContinueMenu (
     FRONT_PAGE_KEY_USB,
     STRING_TOKEN (STR_USB_PROMPT),
     STRING_TOKEN (STR_USB_HELP),
-    EFI_IFR_FLAG_CALLBACK,
-    0
-    );
-  HiiCreateActionOpCode (
-    StartOpCodeHandle,
-    FRONT_PAGE_KEY_GPU,
-    STRING_TOKEN (STR_GPU_PROMPT),
-    STRING_TOKEN (STR_GPU_HELP),
     EFI_IFR_FLAG_CALLBACK,
     0
     );

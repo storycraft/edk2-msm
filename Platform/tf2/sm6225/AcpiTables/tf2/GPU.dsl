@@ -6,9 +6,6 @@ DefinitionBlock ("", "SSDT", 2, "QCOMM ", "TF2GPU  ", 0x00000001)
 {
     Scope (\_SB)
     {
-        // The boot menu sets this to Zero in memory to start Windows without the GPU driver
-        Name (GPUE, One)
-
         Device (GPU0)
         {
             Name (_HID, "TPZG0610")
@@ -21,11 +18,7 @@ DefinitionBlock ("", "SSDT", 2, "QCOMM ", "TF2GPU  ", 0x00000001)
             })
             Method (_STA, 0, NotSerialized)
             {
-                If (GPUE)
-                {
-                    Return (0x0F)
-                }
-                Return (Zero)
+                Return (0x0F)
             }
         }
     }
