@@ -41,6 +41,9 @@
   BoardCores.h
   UsbMenu.c
   UsbMenu.h
+  KeyTest.c
+  KeyTest.h
+  KeyTestMock.c
   FrontPageCustomizedUi.h
   FrontPageCustomizedUiSupport.h
 

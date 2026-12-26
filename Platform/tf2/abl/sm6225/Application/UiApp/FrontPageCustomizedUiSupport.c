@@ -35,6 +35,7 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
 #include "TouchWindows.h"
 #include "BoardCores.h"
 #include "UsbMenu.h"
+#include "KeyTest.h"
 
 //
 // This is the VFR compiler generated header file which defines the
@@ -50,6 +51,7 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
 #define FRONT_PAGE_KEY_FILE      0x1003
 #define FRONT_PAGE_KEY_FASTBOOT  0x1004
 #define FRONT_PAGE_KEY_USB       0x1005
+#define FRONT_PAGE_KEY_KEYTEST   0x1006
 #define FRONT_PAGE_KEY_DRIVER    0x2000
 
 typedef struct {
@@ -584,7 +586,8 @@ UiSupportLibCallbackHandler (
       (QuestionId != FRONT_PAGE_KEY_LANGUAGE) &&
       (QuestionId != FRONT_PAGE_KEY_FILE) &&
       (QuestionId != FRONT_PAGE_KEY_FASTBOOT) &&
-      (QuestionId != FRONT_PAGE_KEY_USB))
+      (QuestionId != FRONT_PAGE_KEY_USB) &&
+      (QuestionId != FRONT_PAGE_KEY_KEYTEST))
   {
     return FALSE;
   }
@@ -641,6 +644,10 @@ UiSupportLibCallbackHandler (
 
       case FRONT_PAGE_KEY_USB:
         UsbMenuShow ();
+        break;
+
+      case FRONT_PAGE_KEY_KEYTEST:
+        KeyTestShow ();
         break;
 
       case FRONT_PAGE_KEY_FASTBOOT:
@@ -840,6 +847,14 @@ UiCreateContinueMenu (
     FRONT_PAGE_KEY_USB,
     STRING_TOKEN (STR_USB_PROMPT),
     STRING_TOKEN (STR_USB_HELP),
+    EFI_IFR_FLAG_CALLBACK,
+    0
+    );
+  HiiCreateActionOpCode (
+    StartOpCodeHandle,
+    FRONT_PAGE_KEY_KEYTEST,
+    STRING_TOKEN (STR_KEYTEST_PROMPT),
+    STRING_TOKEN (STR_KEYTEST_HELP),
     EFI_IFR_FLAG_CALLBACK,
     0
     );
