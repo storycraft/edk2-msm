@@ -32,8 +32,6 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
 #include <Protocol/SimpleTextInEx.h>
 #include "FrontPageCustomizedUiSupport.h"
 #include "LoaderTrace.h"
-#include "TouchWindows.h"
-#include "KeysWindows.h"
 #include "BoardCores.h"
 #include "UsbMenu.h"
 
@@ -316,8 +314,6 @@ UiHandOver (
   IN VOID       *Context
   )
 {
-  TouchHandOver ();
-  KeysHandOver ();
   UiStopWatchdog ();
 }
 
@@ -428,8 +424,6 @@ UiStart (
 
   Print (L"\n");
   CoreHideDisabled ();
-  TouchPrepare ();
-  KeysPrepare ();
   //
   // Host mode stays on whatever is in the micro-B port: an operating system cannot switch
   // the controller, but it sees the internal hub leave and come back. A program that wants

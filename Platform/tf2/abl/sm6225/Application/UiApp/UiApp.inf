@@ -35,10 +35,6 @@
   FrontPageCustomizedUiSupport.c
   LoaderTrace.c
   LoaderTrace.h
-  TouchWindows.c
-  TouchWindows.h
-  KeysWindows.c
-  KeysWindows.h
   BoardCores.c
   BoardCores.h
   UsbMenu.c
