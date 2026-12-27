@@ -322,6 +322,11 @@ TwoKeysAfter (
   );
 
 VOID
+TwoKeysUpdate (
+  VOID
+  );
+
+VOID
 TwoKeysStart (
   VOID
   );

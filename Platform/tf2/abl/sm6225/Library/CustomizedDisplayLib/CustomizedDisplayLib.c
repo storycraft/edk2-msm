@@ -64,6 +64,7 @@ DisplayPageFrame (
     return EFI_INVALID_PARAMETER;
   }
 
+  TwoKeysUpdate ();
   Status = ScreenDiemensionInfoValidate (FormData);
   if (EFI_ERROR (Status)) {
     return Status;
@@ -443,6 +444,7 @@ CreateDialog (
   CONST TWO_KEYS_QUESTION  *Found;
 
   Question = NULL;
+  TwoKeysUpdate ();
 
   //
   // If screen dimension info is not ready, get it from console.
@@ -943,6 +945,7 @@ ClearDisplayPage (
   VOID
   )
 {
+  TwoKeysUpdate ();
   gST->ConOut->SetAttribute (gST->ConOut, EFI_TEXT_ATTR (EFI_LIGHTGRAY, EFI_BLACK));
   gST->ConOut->ClearScreen (gST->ConOut);
   gLibIsFirstForm = TRUE;
