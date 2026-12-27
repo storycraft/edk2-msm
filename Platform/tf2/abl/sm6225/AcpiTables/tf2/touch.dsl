@@ -4,8 +4,11 @@
 Device (I2C3)
 {
 	Name (_HID, "QCOM0220")
+	Name (_CID, "QCOMFFEA")  // qci2c_i.sys, part of Windows since build 26300 at the latest
 	Alias (\_SB.PSUB, _SUB)
 	Name (_UID, 3)
+	// Block and engine. Without it qci2c_i.sys deletes an empty handle: WDF_VIOLATION
+	Name (_STR, Unicode ("QUP_0_SE_2"))
 	Name (_DEP, Package (0x01)
 	{
 		\_SB.GIO0
