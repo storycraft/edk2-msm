@@ -127,4 +127,14 @@ UiSupportLibCallbackHandler (
   OUT EFI_STATUS                  *Status
   );
 
+/**
+  Turn USB host mode on for a started file or while no cable is in the micro-B port.
+
+  @param  Always  TRUE for a started file, FALSE for the menu.
+**/
+VOID
+UiUsbHost (
+  IN BOOLEAN  Always
+  );
+
 #endif

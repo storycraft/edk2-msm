@@ -33,21 +33,13 @@
   String.c
   FrontPageCustomizedUi.c
   FrontPageCustomizedUiSupport.c
-  LoaderTrace.c
-  LoaderTrace.h
   BoardCores.c
   BoardCores.h
-  UsbMenu.c
-  UsbMenu.h
   FrontPageCustomizedUi.h
   FrontPageCustomizedUiSupport.h
 
-[Sources.AARCH64]
-  LoaderTraceStub.S
-
 [Packages]
   MdePkg/MdePkg.dec
-  ArmPkg/ArmPkg.dec
   MdeModulePkg/MdeModulePkg.dec
   Silicon/Qualcomm/QcomPkg/QcomPkg.dec
 
@@ -69,7 +61,6 @@
   UefiBootManagerLib
   FileExplorerLib
   IoLib
-  CacheMaintenanceLib
 
 [Guids]
   gEfiAcpi20TableGuid                           ## SOMETIMES_CONSUMES ## SystemTable
@@ -80,7 +71,6 @@
   gEfiGraphicsOutputProtocolGuid                ## CONSUMES
   gEfiChipInfoProtocolGuid                      ## SOMETIMES_CONSUMES
   gEfiLoadedImageProtocolGuid                   ## CONSUMES
-  gEfiUsbIoProtocolGuid                         ## SOMETIMES_CONSUMES
   gEfiSmbiosProtocolGuid                        ## CONSUMES
   gEfiHiiConfigAccessProtocolGuid               ## CONSUMES
   gEfiSimpleTextInputExProtocolGuid             ## SOMETIMES_CONSUMES

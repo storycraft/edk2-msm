@@ -97,6 +97,9 @@
       PcdLib|MdePkg/Library/DxePcdLib/DxePcdLib.inf
   }
 
+  # Runtime services for Windows and Linux
+  Platform/tf2/abl/sm6225/Drivers/OsRuntimeDxe/OsRuntimeDxe.inf
+
   # USB host mode: the controller, and the drivers that the stock firmware does not have
   Platform/tf2/abl/sm6225/Drivers/UsbHostDxe/UsbHostDxe.inf
   Platform/tf2/abl/sm6225/Drivers/UsbHostDxe/UsbHostTestDxe.inf

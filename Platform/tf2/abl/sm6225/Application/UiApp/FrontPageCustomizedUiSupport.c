@@ -28,12 +28,10 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
 #include <Library/UefiBootManagerLib.h>
 #include <Library/FileExplorerLib.h>
 #include <Library/IoLib.h>
-#include <Protocol/GraphicsOutput.h>
 #include <Protocol/SimpleTextInEx.h>
 #include "FrontPageCustomizedUiSupport.h"
-#include "LoaderTrace.h"
 #include "BoardCores.h"
-#include "UsbMenu.h"
+#include "../../Include/Tf2UsbHost.h"
 
 //
 // This is the VFR compiler generated header file which defines the
@@ -48,7 +46,6 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
 #define FRONT_PAGE_KEY_LANGUAGE  0x1002
 #define FRONT_PAGE_KEY_FILE      0x1003
 #define FRONT_PAGE_KEY_FASTBOOT  0x1004
-#define FRONT_PAGE_KEY_USB       0x1005
 #define FRONT_PAGE_KEY_DRIVER    0x2000
 
 typedef struct {
@@ -394,6 +391,41 @@ UiPlainEnter (
 }
 
 /**
+  Drop the keys pressed so far. ConIn->Reset must not be used right after a key press:
+  the stock button driver then forgets that the button is down and reports it again.
+**/
+STATIC
+VOID
+UiDropKeys (
+  VOID
+  )
+{
+  EFI_INPUT_KEY  Key;
+
+  while (!EFI_ERROR (gST->ConIn->ReadKeyStroke (gST->ConIn, &Key))) {
+  }
+}
+
+/**
+  Turn USB host mode on for a started file or while no cable is in the micro-B port.
+  Does nothing without the USB driver.
+
+  @param  Always  TRUE for a started file, FALSE for the menu.
+**/
+VOID
+UiUsbHost (
+  IN BOOLEAN  Always
+  )
+{
+  STATIC EFI_GUID        Guid = TF2_USB_HOST_PROTOCOL_GUID;
+  TF2_USB_HOST_PROTOCOL  *Usb;
+
+  if (!EFI_ERROR (gBS->LocateProtocol (&Guid, NULL, (VOID **)&Usb))) {
+    Usb->SetMode (Always ? Tf2UsbHost : Tf2UsbAuto);
+  }
+}
+
+/**
   Prepare the board, start a file and come back to the menu when it returns.
 
   @param  Option  What to start. It is freed.
@@ -404,10 +436,9 @@ UiStart (
   IN EFI_BOOT_MANAGER_LOAD_OPTION  *Option
   )
 {
-  EFI_INPUT_KEY                 Key;
-  INT32                         Mode;
-  EFI_EVENT                     HandOver;
-  EFI_GRAPHICS_OUTPUT_PROTOCOL  *Gop;
+  EFI_INPUT_KEY  Key;
+  INT32          Mode;
+  EFI_EVENT      HandOver;
 
   Mode = gST->ConOut->Mode->Mode;
   gST->ConOut->SetAttribute (gST->ConOut, EFI_LIGHTGRAY | EFI_BACKGROUND_BLACK);
@@ -417,8 +448,6 @@ UiStart (
   UiStopWatchdog ();
   Print (L", now %a\n", ((MmioRead32 (APSS_WDT_ENABLE) & 1) != 0) ? "ON" : "off");
 
-  Gop = NULL;
-  gBS->LocateProtocol (&gEfiGraphicsOutputProtocolGuid, NULL, (VOID **)&Gop);
   HandOver = NULL;
   gBS->CreateEvent (EVT_SIGNAL_EXIT_BOOT_SERVICES, TPL_CALLBACK, UiHandOver, NULL, &HandOver);
 
@@ -429,13 +458,11 @@ UiStart (
   // the controller, but it sees the internal hub leave and come back. A program that wants
   // the device mode, such as fastboot.efi, gets it from the USB driver.
   //
-  UsbMenuMode (Tf2UsbHost);
+  UiUsbHost (TRUE);
   Print (L"\nStarting the file...\n");
   UiDropKeys ();
   UiPlainEnter (TRUE);
-  LoaderTrace (TRUE, Gop);
   EfiBootManagerBoot (Option);
-  LoaderTrace (FALSE, Gop);
   UiPlainEnter (FALSE);
   if (HandOver != NULL) {
     gBS->CloseEvent (HandOver);
@@ -444,7 +471,7 @@ UiStart (
   //
   // Only reached when the file could not start or returned.
   //
-  UsbMenuMode (Tf2UsbAuto);
+  UiUsbHost (FALSE);
   Print (L"\nThe file returned: %r\nPress a key to go back to the menu.\n", Option->Status);
   UiDropKeys ();
   while (gST->ConIn->ReadKeyStroke (gST->ConIn, &Key) == EFI_NOT_READY) {
@@ -580,8 +607,7 @@ UiSupportLibCallbackHandler (
       (QuestionId != FRONT_PAGE_KEY_RESET) &&
       (QuestionId != FRONT_PAGE_KEY_LANGUAGE) &&
       (QuestionId != FRONT_PAGE_KEY_FILE) &&
-      (QuestionId != FRONT_PAGE_KEY_FASTBOOT) &&
-      (QuestionId != FRONT_PAGE_KEY_USB))
+      (QuestionId != FRONT_PAGE_KEY_FASTBOOT))
   {
     return FALSE;
   }
@@ -634,10 +660,6 @@ UiSupportLibCallbackHandler (
 
       case FRONT_PAGE_KEY_FILE:
         UiBootFromFile ();
-        break;
-
-      case FRONT_PAGE_KEY_USB:
-        UsbMenuShow ();
         break;
 
       case FRONT_PAGE_KEY_FASTBOOT:
@@ -829,14 +851,6 @@ UiCreateContinueMenu (
     FRONT_PAGE_KEY_FASTBOOT,
     STRING_TOKEN (STR_FASTBOOT_PROMPT),
     STRING_TOKEN (STR_FASTBOOT_HELP),
-    EFI_IFR_FLAG_CALLBACK,
-    0
-    );
-  HiiCreateActionOpCode (
-    StartOpCodeHandle,
-    FRONT_PAGE_KEY_USB,
-    STRING_TOKEN (STR_USB_PROMPT),
-    STRING_TOKEN (STR_USB_HELP),
     EFI_IFR_FLAG_CALLBACK,
     0
     );

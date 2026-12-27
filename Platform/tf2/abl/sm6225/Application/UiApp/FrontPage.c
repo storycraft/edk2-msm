@@ -11,7 +11,7 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
 #include <IndustryStandard/Acpi.h>
 #include <Guid/Acpi.h>
 #include "FrontPageCustomizedUi.h"
-#include "UsbMenu.h"
+#include "FrontPageCustomizedUiSupport.h"
 
 #define MAX_STRING_LEN  200
 
@@ -1094,7 +1094,7 @@ InitializeUserInterface (
 
   Print (L"[e] Menu: display mode\n");
   UiSetConsoleMode (TRUE);
-  UsbMenuMode (Tf2UsbAuto);
+  UiUsbHost (FALSE);
   Print (L"[f] Menu: front page\n");
   UiEntry (FALSE);
   UiSetConsoleMode (FALSE);
