@@ -9,6 +9,7 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
 **/
 
 #include "InternalBm.h"
+#include "CpuClock.h"
 
 EFI_RAM_DISK_PROTOCOL  *mRamDisk = NULL;
 
@@ -2060,6 +2061,13 @@ EfiBootManagerBoot (
     );
 
   REPORT_STATUS_CODE (EFI_PROGRESS_CODE, PcdGet32 (PcdProgressCodeOsLoaderStart));
+
+  //
+  // Full CPU speed for Android, Fastboot, a chosen file and every other boot option, not for our menu.
+  //
+  if (!BmIsBootManagerMenuFilePath (BootOption->FilePath)) {
+    CpuClockSetTop ();
+  }
 
   Print (L"[b] Starting it\n");
   Status = gBS->StartImage (ImageHandle, &BootOption->ExitDataSize, &BootOption->ExitData);

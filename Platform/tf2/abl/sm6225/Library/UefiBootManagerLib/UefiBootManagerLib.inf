@@ -37,6 +37,8 @@
   BmHotkey.c
   BmDriverHealth.c
   InternalBm.h
+  CpuClock.c
+  CpuClock.h
 
 [Packages]
   MdePkg/MdePkg.dec
@@ -44,6 +46,7 @@
 
 [LibraryClasses]
   HobLib
+  IoLib
   PcdLib
   BaseLib
   UefiLib
