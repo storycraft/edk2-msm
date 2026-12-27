@@ -466,29 +466,48 @@ VOID GetPlatformOptions(VOID)
 }
 
 /**
-  Remove outputs without a display (the stock SimpleTextInOutSerial, 80x25 only)
-  from ConOut and ErrOut. ConSplitterDxe only offers modes that every output in
-  both lists supports, because the display is in both.
+  Take outputs without a display (the stock SimpleTextInOutSerial, 80x25 only)
+  out of the console. ConSplitterDxe only offers text modes that all its outputs
+  support, so the full screen mode is missing as long as one of them is there.
+
+  The stock XBL has connected them already. ConOut and ErrOut limit each other,
+  so the splitter only finds all modes again when the display is added to both
+  after the other outputs are gone.
 **/
 STATIC VOID DropTextOnlyOutputs(VOID)
 {
   EFI_HANDLE               *Handles;
   UINTN                     Count;
+  UINTN                     Index;
   EFI_DEVICE_PATH_PROTOCOL *Path;
   VOID                     *Gop;
+  BOOLEAN                   Dropped = FALSE;
 
   if (EFI_ERROR(gBS->LocateHandleBuffer(
           ByProtocol, &gEfiSimpleTextOutProtocolGuid, NULL, &Count,
           &Handles))) {
     return;
   }
-  for (UINTN Index = 0; Index < Count; Index++) {
+  for (Index = 0; Index < Count; Index++) {
     Path = DevicePathFromHandle(Handles[Index]);
     if (Path != NULL &&
         EFI_ERROR(gBS->HandleProtocol(
             Handles[Index], &gEfiGraphicsOutputProtocolGuid, &Gop))) {
       EfiBootManagerUpdateConsoleVariable(ConOut, NULL, Path);
       EfiBootManagerUpdateConsoleVariable(ErrOut, NULL, Path);
+      gBS->DisconnectController(Handles[Index], NULL, NULL);
+      Dropped = TRUE;
+    }
+  }
+  if (Dropped) {
+    for (Index = 0; Index < Count; Index++) {
+      // The splitter's own handle has no device path.
+      if (DevicePathFromHandle(Handles[Index]) != NULL &&
+          !EFI_ERROR(gBS->HandleProtocol(
+              Handles[Index], &gEfiGraphicsOutputProtocolGuid, &Gop))) {
+        gBS->DisconnectController(Handles[Index], NULL, NULL);
+        gBS->ConnectController(Handles[Index], NULL, NULL, TRUE);
+      }
     }
   }
   FreePool(Handles);
@@ -777,72 +796,26 @@ VOID HandleCapsules(VOID)
 }
 
 /**
-  Find the text mode with the most characters.
-
-  @return The mode, or -1 if there is none.
-**/
-STATIC INT32 LargestTextMode(EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL *Out, UINTN *Area)
-{
-  UINTN Columns;
-  UINTN Rows;
-  INT32 BestMode = -1;
-
-  *Area = 0;
-  for (INT32 Mode = 0; Mode < Out->Mode->MaxMode; Mode++) {
-    if (!EFI_ERROR(Out->QueryMode(Out, (UINTN)Mode, &Columns, &Rows)) &&
-        Columns * Rows > *Area) {
-      *Area    = Columns * Rows;
-      BestMode = Mode;
-    }
-  }
-  return BestMode;
-}
-
-/**
-  Select the largest text mode. The stock GraphicsConsoleDxe draws smaller modes
-  in the middle of the screen, and nothing else picks the full screen one.
-
-  If the console splitter does not offer the full screen mode, use the console of
-  the display directly.
+  Select the largest text mode. The console splitter does that by itself when
+  PcdConOutColumn and PcdConOutRow are 0, but the stock one has fixed values.
 **/
 STATIC VOID UseFullScreenText(VOID)
 {
-  EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL *Out;
-  EFI_HANDLE                      *Handles;
-  VOID                            *Gop;
-  UINTN                            Count;
-  UINTN                            Area;
-  UINTN                            BestArea;
-  INT32                            Mode;
-  INT32                            BestMode;
+  EFI_SIMPLE_TEXT_OUTPUT_PROTOCOL *Out = gST->ConOut;
+  UINTN                            Columns;
+  UINTN                            Rows;
+  UINTN                            Area     = 0;
+  INT32                            BestMode = -1;
 
-  BestMode = LargestTextMode(gST->ConOut, &BestArea);
-  if (!EFI_ERROR(gBS->LocateHandleBuffer(
-          ByProtocol, &gEfiSimpleTextOutProtocolGuid, NULL, &Count,
-          &Handles))) {
-    for (UINTN Index = 0; Index < Count; Index++) {
-      // The splitter's own handle has no device path.
-      if (DevicePathFromHandle(Handles[Index]) == NULL ||
-          EFI_ERROR(gBS->HandleProtocol(
-              Handles[Index], &gEfiGraphicsOutputProtocolGuid, &Gop)) ||
-          EFI_ERROR(gBS->HandleProtocol(
-              Handles[Index], &gEfiSimpleTextOutProtocolGuid, (VOID **)&Out))) {
-        continue;
-      }
-      Mode = LargestTextMode(Out, &Area);
-      if (Mode >= 0 && Area > BestArea) {
-        BestMode              = Mode;
-        BestArea              = Area;
-        gST->ConOut           = Out;
-        gST->ConsoleOutHandle = Handles[Index];
-        gST->Hdr.CRC32        = 0;
-        gBS->CalculateCrc32(gST, gST->Hdr.HeaderSize, &gST->Hdr.CRC32);
-      }
+  for (INT32 Mode = 0; Mode < Out->Mode->MaxMode; Mode++) {
+    if (!EFI_ERROR(Out->QueryMode(Out, (UINTN)Mode, &Columns, &Rows)) &&
+        Columns * Rows > Area) {
+      Area     = Columns * Rows;
+      BestMode = Mode;
     }
-    FreePool(Handles);
   }
-  if (BestMode >= 0 && BestMode != gST->ConOut->Mode->Mode) {
-    gST->ConOut->SetMode(gST->ConOut, (UINTN)BestMode);
+  if (BestMode >= 0 && BestMode != Out->Mode->Mode) {
+    Out->SetMode(Out, (UINTN)BestMode);
   }
 }
 

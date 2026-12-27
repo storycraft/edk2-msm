@@ -7,7 +7,7 @@
 
 STATIC EFI_SYSTEM_TABLE                mSystemTable;
 STATIC EFI_SIMPLE_TEXT_INPUT_PROTOCOL  mConIn;
-STATIC EFI_SYSTEM_TABLE                *mRealTable;
+STATIC EFI_SIMPLE_TEXT_INPUT_PROTOCOL  *mRealConIn;
 
 //
 // The list of a "one of" question. The highlighted entry is the one printed in the pick list color.
@@ -153,7 +153,7 @@ ReadPowerKey (
 {
   EFI_STATUS  Status;
 
-  Status = mRealTable->ConIn->ReadKeyStroke (mRealTable->ConIn, Key);
+  Status = mRealConIn->ReadKeyStroke (mRealConIn, Key);
   if (!EFI_ERROR (Status) && (Key->ScanCode == SCAN_SUSPEND)) {
     Key->ScanCode    = SCAN_NULL;
     Key->UnicodeChar = CHAR_CARRIAGE_RETURN;
@@ -162,31 +162,21 @@ ReadPowerKey (
   return Status;
 }
 
-/**
-  Take over the consoles of the system table. PlatformBootManagerLib replaces ConOut by the console
-  with the full screen after this driver has started, so this has to be done for every page.
-**/
-VOID
-TwoKeysUpdate (
-  VOID
-  )
-{
-  CopyMem (&mSystemTable, mRealTable, sizeof (mSystemTable));
-  if (mSystemTable.ConIn != NULL) {
-    CopyMem (&mConIn, mSystemTable.ConIn, sizeof (mConIn));
-    mConIn.ReadKeyStroke = ReadPowerKey;
-    mSystemTable.ConIn   = &mConIn;
-  }
-}
-
 VOID
 TwoKeysStart (
   VOID
   )
 {
-  mRealTable = gST;
-  gST        = &mSystemTable;
-  TwoKeysUpdate ();
+  if (gST->ConIn == NULL) {
+    return;
+  }
+
+  mRealConIn = gST->ConIn;
+  CopyMem (&mConIn, mRealConIn, sizeof (mConIn));
+  mConIn.ReadKeyStroke = ReadPowerKey;
+  CopyMem (&mSystemTable, gST, sizeof (mSystemTable));
+  mSystemTable.ConIn = &mConIn;
+  gST                = &mSystemTable;
 }
 
 VOID
@@ -194,5 +184,7 @@ TwoKeysStop (
   VOID
   )
 {
-  gST = mRealTable;
+  if (mRealConIn != NULL) {
+    gST->ConIn = mRealConIn;
+  }
 }
