@@ -1,0 +1,27 @@
+## @file
+#  For HiiDatabaseDxe: install it as the private HII database of the ABL image.
+##
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = PrivateHiiDatabaseLib
+  FILE_GUID                      = 5b0c1f7e-3e0d-4a53-8c61-94d2a7f0be15
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = NULL|DXE_DRIVER
+  CONSTRUCTOR                    = PrivateHiiDatabaseLibConstructor
+
+[Sources]
+  PrivateHiiDatabaseLib.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+
+[LibraryClasses]
+  BaseMemoryLib
+  UefiBootServicesTableLib
+
+[Protocols]
+  gEfiHiiConfigRoutingProtocolGuid
+  gEfiHiiDatabaseProtocolGuid
+  gEfiHiiImageProtocolGuid
+  gEfiHiiStringProtocolGuid

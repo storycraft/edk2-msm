@@ -697,7 +697,7 @@ LoaderTrace (
     mGop    = Gop;
     mLoader = 0;
     mBase   = NULL;
-    mExitBootServices     = gBS->ExitBootServices;
+    mExitBootServices     = gST->BootServices->ExitBootServices;
     mSetVirtualAddressMap = gRT->SetVirtualAddressMap;
     Image                 = NULL;
     gBS->HandleProtocol (gImageHandle, &gEfiLoadedImageProtocolGuid, (VOID **)&Image);
@@ -714,10 +714,10 @@ LoaderTrace (
 
     mImageBase                = (UINTN)Image->ImageBase;
     mImageSize                = (UINTN)Image->ImageSize;
-    gBS->ExitBootServices     = TraceExitBootServices;
+    gST->BootServices->ExitBootServices     = TraceExitBootServices;
     gRT->SetVirtualAddressMap = TraceSetVirtualAddressMap;
   } else {
-    gBS->ExitBootServices     = mExitBootServices;
+    gST->BootServices->ExitBootServices     = mExitBootServices;
     gRT->SetVirtualAddressMap = mSetVirtualAddressMap;
   }
 

@@ -60,11 +60,14 @@
 
 # The type of a module counts more than "common", and QcomCommonDsc.inc sets it for some types.
 [LibraryClasses.common, LibraryClasses.common.DXE_DRIVER, LibraryClasses.common.UEFI_DRIVER, LibraryClasses.common.UEFI_APPLICATION, LibraryClasses.common.DXE_RUNTIME_DRIVER]
+  # Copies of the edk2 libraries, changed for the stock XBL core and for a menu with two keys
+  UefiBootManagerLib|Platform/tf2/abl/sm6225/Library/UefiBootManagerLib/UefiBootManagerLib.inf
+  CustomizedDisplayLib|Platform/tf2/abl/sm6225/Library/CustomizedDisplayLib/CustomizedDisplayLib.inf
   UefiHiiServicesLib|Platform/tf2/abl/sm6225/Library/UefiHiiServicesLib/UefiHiiServicesLib.inf
 
 [Components.common]
-  # Read-only ext4 driver
-  Features/Ext4Pkg/Ext4Dxe/Ext4Dxe.inf
+  # Read-only ext4 driver: copy of Features/Ext4Pkg that can read the partitions of Android
+  Platform/tf2/abl/sm6225/Drivers/Ext4Dxe/Ext4Dxe.inf
 
   # Own HII database for the menu, see UefiHiiServicesLib. It runs next to the stock one, which
   # does not notice it.
@@ -73,8 +76,16 @@
       FILE_GUID = 8e2b61c4-07da-4f35-b19c-5a40d3f7e682
     <LibraryClasses>
       PcdLib|MdePkg/Library/DxePcdLib/DxePcdLib.inf
-    <BuildOptions>
-      *_*_*_CC_FLAGS = -DHII_DATABASE_PRIVATE
+      NULL|Platform/tf2/abl/sm6225/Library/PrivateHiiDatabaseLib/PrivateHiiDatabaseLib.inf
+    <PcdsFeatureFlag>
+      gEfiMdeModulePkgTokenSpaceGuid.PcdHiiOsRuntimeSupport|FALSE
+  }
+
+  # Form browser: "Go back" on every page, see MenuFormLib
+  MdeModulePkg/Universal/SetupBrowserDxe/SetupBrowserDxe.inf {
+    <LibraryClasses>
+      PcdLib|MdePkg/Library/DxePcdLib/DxePcdLib.inf
+      NULL|Platform/tf2/abl/sm6225/Library/MenuFormLib/MenuFormLib.inf
   }
 
   # Boot menu with Android, file, Fastboot, USB and Windows support for this board

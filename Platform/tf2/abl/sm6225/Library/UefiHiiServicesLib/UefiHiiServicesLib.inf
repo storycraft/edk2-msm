@@ -18,6 +18,7 @@
   MdeModulePkg/MdeModulePkg.dec
 
 [LibraryClasses]
+  BaseMemoryLib
   DebugLib
   UefiBootServicesTableLib
 

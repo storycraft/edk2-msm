@@ -1,6 +1,5 @@
 /** @file
   What the start program in the ABL image (Application/AblEntry) tells the rest of our firmware.
-  UefiBootManagerLib (BmMisc.c) has its own copy of the GUID and the structure.
 **/
 #ifndef TF2_ABL_H_
 #define TF2_ABL_H_

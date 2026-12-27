@@ -1,0 +1,36 @@
+## @file
+#  For SetupBrowserDxe: pages of the menu for a board with two keys.
+##
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = MenuFormLib
+  FILE_GUID                      = c7a43e90-5d1b-4b2f-a0c8-2f6e91d3b754
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = NULL|DXE_DRIVER
+  CONSTRUCTOR                    = MenuFormLibConstructor
+
+[Sources]
+  MenuFormLib.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  DebugLib
+  HiiLib
+  MemoryAllocationLib
+  PcdLib
+  UefiBootServicesTableLib
+  UefiLib
+  UefiRuntimeServicesTableLib
+
+[Protocols]
+  gEdkiiFormBrowserEx2ProtocolGuid
+  gEdkiiFormDisplayEngineProtocolGuid
+
+[Pcd]
+  gEfiMdeModulePkgTokenSpaceGuid.PcdFrontPageFormSetGuid
