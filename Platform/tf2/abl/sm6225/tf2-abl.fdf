@@ -144,6 +144,7 @@ READ_LOCK_STATUS   = TRUE
   #
   INF Platform/tf2/abl/sm6225/Application/AblEntry/AblEntry.inf
   INF Platform/tf2/abl/sm6225/Drivers/OsRuntimeDxe/OsRuntimeDxe.inf
+  INF Platform/tf2/abl/sm6225/Drivers/DeviceTreeDxe/DeviceTreeDxe.inf
   INF Platform/tf2/abl/sm6225/Drivers/UsbHostDxe/UsbHostDxe.inf
   INF MdeModulePkg/Bus/Pci/XhciDxe/XhciDxe.inf
   INF MdeModulePkg/Bus/Usb/UsbBusDxe/UsbBusDxe.inf
