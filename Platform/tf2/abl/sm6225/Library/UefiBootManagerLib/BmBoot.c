@@ -10,6 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause-Patent
 
 #include "InternalBm.h"
 #include "CpuClock.h"
+#include "MissingMemory.h"
 
 EFI_RAM_DISK_PROTOCOL  *mRamDisk = NULL;
 
@@ -2069,9 +2070,19 @@ EfiBootManagerBoot (
     CpuClockSetTop ();
   }
 
+  //
+  // More RAM for Linux and Windows. Android and our own programs are in a firmware volume.
+  //
+  if ((DevicePathType (BootOption->FilePath) != MEDIA_DEVICE_PATH) ||
+      (DevicePathSubType (BootOption->FilePath) != MEDIA_PIWG_FW_VOL_DP))
+  {
+    MissingMemoryAdd ();
+  }
+
   Print (L"[b] Starting it\n");
   Status = gBS->StartImage (ImageHandle, &BootOption->ExitDataSize, &BootOption->ExitData);
   Print (L"%s returned: %r\n", BootOption->Description, Status); // XBL: trace
+  MissingMemoryTakeBack ();
   BootOption->Status = Status;
 
   //

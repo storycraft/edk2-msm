@@ -39,6 +39,8 @@
   InternalBm.h
   CpuClock.c
   CpuClock.h
+  MissingMemory.c
+  MissingMemory.h
 
 [Packages]
   MdePkg/MdePkg.dec
